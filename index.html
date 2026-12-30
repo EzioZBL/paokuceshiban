@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>地铁疾跑 3D — 清爽街景版</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <meta name="theme-color" content="#0ea5e9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="地铁疾跑3D">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
@@ -272,6 +280,36 @@
     .icon-btn:hover { background: rgba(30, 41, 59, 0.94); }
     .icon-btn:active { transform: scale(0.92); }
     .icon-btn.off { opacity: 0.55; filter: grayscale(0.6); }
+    .menu-toggles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .menu-toggle-btn {
+      padding: 8px 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.65);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
+    }
+    .menu-toggle-btn:hover { background: rgba(30, 41, 59, 0.9); border-color: rgba(56, 189, 248, 0.45); }
+    .menu-toggle-btn:active { transform: scale(0.96); }
+    .menu-toggle-btn.off { opacity: 0.56; color: #94a3b8; border-color: rgba(148, 163, 184, 0.16); }
+    .dev-credit {
+      margin-top: 8px;
+      font-size: 11px;
+      color: rgba(148, 163, 184, 0.85);
+      letter-spacing: 0.04em;
+    }
+    .dev-credit strong {
+      color: #38bdf8;
+      font-weight: 800;
+    }
     #nearMissPop {
       position: absolute;
       top: calc(134px + env(safe-area-inset-top, 0px));
@@ -702,7 +740,13 @@
         <div class="menu-actions">
           <button id="openShopBtn" class="btn-secondary" type="button">🛒 金币商店与升级</button>
         </div>
+        <div class="menu-toggles" role="group" aria-label="快捷音量与震动设置">
+          <button id="menuBgmBtn" class="menu-toggle-btn" type="button">🎵 音乐：开</button>
+          <button id="menuSfxBtn" class="menu-toggle-btn" type="button">🔊 音效：开</button>
+          <button id="menuVibeBtn" class="menu-toggle-btn" type="button">📳 震动：开</button>
+        </div>
         <div class="best-line">最高：<strong id="startBest">0</strong> 分 · 倍率：<strong id="startMult">×1</strong> · 金币：<strong id="startTotalCoins">0</strong></div>
+        <div class="dev-credit">Developer · <strong>EzioZBL</strong></div>
       </div>
     </div>
 
@@ -796,6 +840,9 @@
       const vibeBtn = document.getElementById('vibeBtn');
       const bgmBtn = document.getElementById('bgmBtn');
       const muteBtn = document.getElementById('muteBtn');
+      const menuBgmBtn = document.getElementById('menuBgmBtn');
+      const menuSfxBtn = document.getElementById('menuSfxBtn');
+      const menuVibeBtn = document.getElementById('menuVibeBtn');
       const pauseBtn = document.getElementById('pauseBtn');
       const btnLeft = document.getElementById('btnLeft');
       const btnRight = document.getElementById('btnRight');
@@ -893,9 +940,10 @@
       }
 
       // Web Audio API Sound Effects
+      const SFX_STORAGE_KEY = 'subway_runner_3d_sfx_v1';
       const Sound = {
         ctx: null,
-        muted: false,
+        muted: loadStr(SFX_STORAGE_KEY, '1') === '0',
         combo: 0,
         lastCoinAt: 0,
 
@@ -909,9 +957,18 @@
           }
         },
 
+        syncButton() {
+          muteBtn.textContent = this.muted ? '🔇' : '🔊';
+          muteBtn.classList.toggle('off', this.muted);
+          menuSfxBtn.textContent = this.muted ? '🔇 音效：关' : '🔊 音效：开';
+          menuSfxBtn.classList.toggle('off', this.muted);
+        },
+
         toggle() {
           this.muted = !this.muted;
-          muteBtn.textContent = this.muted ? '🔇' : '🔊';
+          saveStr(SFX_STORAGE_KEY, this.muted ? '0' : '1');
+          this.syncButton();
+          if (!this.muted) this.coin();
         },
 
         beep(f1, f2, dur, type, vol) {
@@ -1120,6 +1177,8 @@
         syncButton() {
           vibeBtn.classList.toggle('off', !this.enabled);
           vibeBtn.title = this.enabled ? '关闭震动反馈' : '开启震动反馈';
+          menuVibeBtn.textContent = this.enabled ? '📳 震动：开' : '📳 震动：关';
+          menuVibeBtn.classList.toggle('off', !this.enabled);
         },
 
         toggle() {
@@ -1188,6 +1247,8 @@
           bgmBtn.textContent = this.enabled ? '🎵' : '🔇';
           bgmBtn.classList.toggle('off', !this.enabled);
           bgmBtn.title = this.enabled ? '关闭背景音乐 (M)' : '开启背景音乐 (M)';
+          menuBgmBtn.textContent = this.enabled ? '🎵 音乐：开' : '🔇 音乐：关';
+          menuBgmBtn.classList.toggle('off', !this.enabled);
         },
 
         toggle() {
@@ -4077,17 +4138,12 @@
           applySkin(btn.dataset.skin);
         });
       });
-      vibeBtn.addEventListener('click', () => {
-        Haptics.toggle();
-      });
-      bgmBtn.addEventListener('click', () => {
-        Sound.unlock();
-        BGM.toggle();
-      });
-      muteBtn.addEventListener('click', () => {
-        Sound.unlock();
-        Sound.toggle();
-      });
+      vibeBtn.addEventListener('click', () => { Haptics.toggle(); });
+      menuVibeBtn.addEventListener('click', () => { Haptics.toggle(); });
+      bgmBtn.addEventListener('click', () => { Sound.unlock(); BGM.toggle(); });
+      menuBgmBtn.addEventListener('click', () => { Sound.unlock(); BGM.toggle(); });
+      muteBtn.addEventListener('click', () => { Sound.unlock(); Sound.toggle(); });
+      menuSfxBtn.addEventListener('click', () => { Sound.unlock(); Sound.toggle(); });
 
       window.addEventListener('resize', handleResize);
 
@@ -4096,6 +4152,7 @@
         startMult.textContent = '×' + meta.multiplier;
         startTotalCoins.textContent = String(totalCoins);
         hudBest.textContent = String(bestScore);
+        Sound.syncButton();
         Haptics.syncButton();
         BGM.syncButton();
         refreshSkinButtons();
@@ -4103,6 +4160,9 @@
         handleResize();
         resetGame();
         startLoop();
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
       };
     })();
   </script>
