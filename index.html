@@ -310,6 +310,25 @@
       color: #38bdf8;
       font-weight: 800;
     }
+    .btn-install {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(14, 165, 233, 0.16);
+      color: #bae6fd;
+    }
+    .btn-install:hover { background: rgba(14, 165, 233, 0.28); }
+    .btn-install.hidden { display: none; }
+    .install-steps {
+      text-align: left;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #e2e8f0;
+    }
+    .install-steps strong { color: #38bdf8; }
     #nearMissPop {
       position: absolute;
       top: calc(134px + env(safe-area-inset-top, 0px));
@@ -739,6 +758,7 @@
         <button id="startBtn" class="btn-primary" type="button">开始奔跑</button>
         <div class="menu-actions">
           <button id="openShopBtn" class="btn-secondary" type="button">🛒 金币商店与升级</button>
+          <button id="installAppBtn" class="btn-secondary btn-install hidden" type="button">📲 安装到桌面</button>
         </div>
         <div class="menu-toggles" role="group" aria-label="快捷音量与震动设置">
           <button id="menuBgmBtn" class="menu-toggle-btn" type="button">🎵 音乐：开</button>
@@ -747,6 +767,17 @@
         </div>
         <div class="best-line">最高：<strong id="startBest">0</strong> 分 · 倍率：<strong id="startMult">×1</strong> · 金币：<strong id="startTotalCoins">0</strong></div>
         <div class="dev-credit">Developer · <strong>EzioZBL</strong></div>
+      </div>
+    </div>
+
+    <!-- Install Guide Overlay -->
+    <div id="installOverlay" class="overlay hidden">
+      <div class="card">
+        <span class="tag">全屏秒开 · 支持离线</span>
+        <h2>安装《地铁疾跑 3D》到桌面</h2>
+        <p class="desc">添加到手机主屏幕后，点击图标即可无地址栏全屏畅玩！</p>
+        <div id="installSteps" class="install-steps"></div>
+        <button id="closeInstallBtn" class="btn-primary" type="button">我知道了</button>
       </div>
     </div>
 
@@ -864,6 +895,10 @@
       const menuFromOverBtn = document.getElementById('menuFromOverBtn');
       const openShopBtn = document.getElementById('openShopBtn');
       const closeShopBtn = document.getElementById('closeShopBtn');
+      const installAppBtn = document.getElementById('installAppBtn');
+      const installOverlay = document.getElementById('installOverlay');
+      const installSteps = document.getElementById('installSteps');
+      const closeInstallBtn = document.getElementById('closeInstallBtn');
       const shopCoins = document.getElementById('shopCoins');
       const shopBoards = document.getElementById('shopBoards');
       const shopList = document.getElementById('shopList');
@@ -4115,6 +4150,60 @@
       restartPauseBtn.addEventListener('click', startGame);
       menuFromPauseBtn.addEventListener('click', returnToMenu);
       menuFromOverBtn.addEventListener('click', returnToMenu);
+      // Smart PWA Install Prompt (Native Android prompt + iOS/WeChat guide)
+      let deferredInstallPrompt = null;
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isWeChat = /MicroMessenger/i.test(ua);
+      const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+
+      if (!isStandalone && (isIOS || isWeChat || isTouchDevice)) {
+        installAppBtn.classList.remove('hidden');
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (!isStandalone) {
+          installAppBtn.classList.remove('hidden');
+          installAppBtn.textContent = '📲 一键安装到桌面';
+        }
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        installAppBtn.classList.add('hidden');
+        showToast('🎉 已安装到桌面，快去全屏畅玩吧！');
+      });
+
+      installAppBtn.addEventListener('click', () => {
+        Sound.unlock();
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          deferredInstallPrompt.userChoice.then((res) => {
+            if (res && res.outcome === 'accepted') {
+              installAppBtn.classList.add('hidden');
+            }
+            deferredInstallPrompt = null;
+          }).catch(() => {});
+          return;
+        }
+        if (isWeChat) {
+          installSteps.innerHTML = '1. 点击屏幕右上角 <strong>「⋯」</strong> 菜单<br>2. 选择 <strong>「在默认浏览器中打开」</strong><br>3. 在浏览器菜单里点 <strong>「安装应用 / 添加到主屏幕」</strong> 即可全屏畅玩！';
+        } else if (isIOS) {
+          installSteps.innerHTML = '1. 点击 Safari 底部中间的 <strong>「分享 ⬆️」</strong> 按钮<br>2. 向上滑动菜单，点击 <strong>「添加到主屏幕」</strong><br>3. 点击右上角 <strong>「添加」</strong>，桌面图标立刻生成！';
+        } else {
+          installSteps.innerHTML = '1. 点击浏览器右上角 <strong>「⋮」</strong> 菜单<br>2. 选择 <strong>「安装应用」</strong> 或 <strong>「添加到主屏幕」</strong><br>3. 确认后即可从桌面无地址栏全屏秒开！';
+        }
+        startOverlay.classList.add('hidden');
+        installOverlay.classList.remove('hidden');
+      });
+
+      closeInstallBtn.addEventListener('click', () => {
+        installOverlay.classList.add('hidden');
+        startOverlay.classList.remove('hidden');
+      });
+
       openShopBtn.addEventListener('click', () => {
         Sound.unlock();
         startOverlay.classList.add('hidden');
