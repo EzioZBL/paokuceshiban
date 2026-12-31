@@ -2449,13 +2449,32 @@
       }
 
       const MISSIONS = [
-        { type: 'coins', target: 30, label: '单局收集 30 金币' },
-        { type: 'slides', target: 5, label: '单局完成 5 次滑铲' },
-        { type: 'jumps', target: 10, label: '单局完成 10 次跳跃' },
-        { type: 'dist', target: 400, label: '单局奔跑 400 米' },
-        { type: 'coins', target: 80, label: '单局收集 80 金币' },
-        { type: 'dist', target: 850, label: '单局奔跑 850 米' }
+        { type: 'coins', target: 30, verb: '收集', unit: '金币' },
+        { type: 'slides', target: 5, verb: '完成', unit: '次滑铲' },
+        { type: 'jumps', target: 10, verb: '完成', unit: '次跳跃' },
+        { type: 'dist', target: 400, verb: '奔跑', unit: '米' },
+        { type: 'coins', target: 80, verb: '收集', unit: '金币' },
+        { type: 'dist', target: 850, verb: '奔跑', unit: '米' }
       ];
+
+      function getMissionStat(type) {
+        if (type === 'coins') return state.coinsCount;
+        if (type === 'slides') return state.runSlides;
+        if (type === 'jumps') return state.runJumps;
+        return Math.floor(state.distance);
+      }
+
+      function getCurrentMission() {
+        const idx = Math.max(0, meta.missionIdx || 0);
+        const base = MISSIONS[idx % MISSIONS.length];
+        const tier = Math.floor(idx / MISSIONS.length);
+        const target = Math.round(base.target * (1 + tier * 0.5));
+        return {
+          type: base.type,
+          target,
+          label: base.verb + ' ' + target + ' ' + base.unit
+        };
+      }
 
       const SKINS = {
         classic: { name: '经典蓝红', cost: 0,   hoodie: 0x0ea5e9, sleeve: 0x0284c7, stripe: 0xfde047, pack: 0xf43f5e, cap: 0xef4444, trail: [0x38bdf8, 0xfde047] },
@@ -2529,6 +2548,7 @@
         nearMissSlow: 0,
         nearMissRingTimer: 0,
         mysteryBoxes: 0,
+        missionBase: 0,
         elapsed: 0
       };
 
@@ -3024,6 +3044,7 @@
         nearMissRing.visible = false;
         nearMissFX.classList.remove('flash');
         state.mysteryBoxes = 0;
+        state.missionBase = 0;
         mysteryResult.classList.add('hidden');
         nearMissPop.classList.remove('show');
         state.zoneIdx = 0;
@@ -3447,20 +3468,22 @@
           gWhistleRing.visible = false;
         }
 
-        // Check active Mission progress -> permanent Score Multiplier upgrade!
-        const curMission = MISSIONS[meta.missionIdx % MISSIONS.length];
-        let mVal = 0;
-        if (curMission.type === 'coins') mVal = state.coinsCount;
-        else if (curMission.type === 'slides') mVal = state.runSlides;
-        else if (curMission.type === 'jumps') mVal = state.runJumps;
-        else mVal = Math.floor(state.distance);
+        // Check active Mission progress (delta from missionBase prevents infinite wrap-around loop!)
+        const curMission = getCurrentMission();
+        const mVal = Math.max(0, getMissionStat(curMission.type) - state.missionBase);
         if (mVal >= curMission.target) {
           meta.missionIdx += 1;
+          const prevMult = meta.multiplier;
           meta.multiplier = Math.min(10, meta.multiplier + 1);
           state.bonusScore += 200;
+          const nextM = getCurrentMission();
+          state.missionBase = getMissionStat(nextM.type);
           saveMeta();
           Sound.mission();
-          showToast('🏆 任务达成！得分倍率永久提升至 ×' + meta.multiplier);
+          Haptics.powerup();
+          showToast(meta.multiplier > prevMult
+            ? ('🏆 任务达成！得分倍率永久提升至 ×' + meta.multiplier)
+            : '🏆 任务达成！奖励 +200 分（倍率已满 ×10）');
         }
         if (state.jetpackTimer > 0) {
           state.jetpackTimer = Math.max(0, state.jetpackTimer - dt);
@@ -3850,8 +3873,8 @@
         if (meta.multiplier !== lastHudMult) { hudMult.textContent = '×' + meta.multiplier; lastHudMult = meta.multiplier; }
         if (meta.boards !== lastBoardStock) { btnBoardCount.textContent = '×' + meta.boards; lastBoardStock = meta.boards; }
 
-        const curM = MISSIONS[meta.missionIdx % MISSIONS.length];
-        const mCur = curM.type === 'coins' ? state.coinsCount : (curM.type === 'slides' ? state.runSlides : (curM.type === 'jumps' ? state.runJumps : dist));
+        const curM = getCurrentMission();
+        const mCur = Math.max(0, getMissionStat(curM.type) - state.missionBase);
         const mHtml = '🎯 ' + curM.label + ' <strong>' + Math.min(mCur, curM.target) + '/' + curM.target + '</strong>';
         if (mHtml !== lastMissionHtml) {
           missionPill.innerHTML = mHtml;
