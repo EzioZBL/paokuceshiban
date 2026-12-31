@@ -1040,10 +1040,10 @@
         lane() { this.beep(320, 480, 0.08, 'triangle', 0.12); },
         jump() {
           if (this.muted || !this.ctx) return;
-          // Crisp bouncy two-layer jump whoosh
-          this.beep(260, 680, 0.17, 'triangle', 0.22);
-          this.beep(520, 980, 0.12, 'sine', 0.12);
-          // Subtle air puff
+          // Punchy bouncy two-layer jump lift matched to slide SFX loudness
+          this.beep(280, 760, 0.21, 'triangle', 0.36);
+          this.beep(560, 1180, 0.15, 'sine', 0.24);
+          // Crisp upward air-whoosh puff
           const buf = this.getNoiseBuffer();
           if (buf) {
             const t = this.ctx.currentTime;
@@ -1051,17 +1051,18 @@
             src.buffer = buf;
             const filter = this.ctx.createBiquadFilter();
             filter.type = 'bandpass';
-            filter.frequency.setValueAtTime(900, t);
-            filter.frequency.exponentialRampToValueAtTime(2400, t + 0.11);
-            filter.Q.value = 1.6;
+            filter.frequency.setValueAtTime(950, t);
+            filter.frequency.exponentialRampToValueAtTime(2800, t + 0.15);
+            filter.Q.value = 1.4;
             const gain = this.ctx.createGain();
-            gain.gain.setValueAtTime(0.08, t);
-            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+            gain.gain.setValueAtTime(0.01, t);
+            gain.gain.linearRampToValueAtTime(0.22, t + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
             src.connect(filter);
             filter.connect(gain);
             gain.connect(this.ctx.destination);
             src.start(t);
-            src.stop(t + 0.13);
+            src.stop(t + 0.18);
           }
         },
         roll() {
@@ -1342,19 +1343,19 @@
           const isJet = (typeof state !== 'undefined' && state.jetpackTimer > 0);
           const isTunnel = (typeof state !== 'undefined' && state.zoneIdx === 1);
 
-          // 1. Soft punchy kick on beats (0, 4, 8, 12...)
+          // 1. Punchy kick on beats (0, 4, 8, 12...)
           if (s % 4 === 0) {
             const osc = ctx.createOscillator();
             const g = ctx.createGain();
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(125, t);
-            osc.frequency.exponentialRampToValueAtTime(42, t + 0.09);
-            g.gain.setValueAtTime(0.085, t);
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+            osc.frequency.setValueAtTime(135, t);
+            osc.frequency.exponentialRampToValueAtTime(44, t + 0.1);
+            g.gain.setValueAtTime(0.18, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
             osc.connect(g);
             g.connect(ctx.destination);
             osc.start(t);
-            osc.stop(t + 0.12);
+            osc.stop(t + 0.14);
           }
 
           // 2. Crisp off-beat hi-hat
@@ -1365,19 +1366,19 @@
               src.buffer = buf;
               const hp = ctx.createBiquadFilter();
               hp.type = 'highpass';
-              hp.frequency.setValueAtTime(isTunnel ? 4200 : 6200, t);
+              hp.frequency.setValueAtTime(isTunnel ? 4200 : 5800, t);
               const g = ctx.createGain();
-              g.gain.setValueAtTime(s % 4 === 2 ? 0.028 : 0.014, t);
-              g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+              g.gain.setValueAtTime(s % 4 === 2 ? 0.062 : 0.032, t);
+              g.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
               src.connect(hp);
               hp.connect(g);
               g.connect(ctx.destination);
               src.start(t);
-              src.stop(t + 0.05);
+              src.stop(t + 0.06);
             }
           }
 
-          // 3. Warm bouncy triangle bassline
+          // 3. Warm bouncy triangle bassline (clear on phone speakers too)
           const bassF = this.bassSeq[s];
           if (bassF > 0) {
             const osc = ctx.createOscillator();
@@ -1386,17 +1387,17 @@
             osc.type = 'triangle';
             osc.frequency.setValueAtTime(bassF, t);
             lp.type = 'lowpass';
-            lp.frequency.setValueAtTime(isTunnel ? 380 : 540, t);
-            g.gain.setValueAtTime(0.06, t);
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+            lp.frequency.setValueAtTime(isTunnel ? 520 : 780, t);
+            g.gain.setValueAtTime(0.135, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
             osc.connect(lp);
             lp.connect(g);
             g.connect(ctx.destination);
             osc.start(t);
-            osc.stop(t + 0.17);
+            osc.stop(t + 0.19);
           }
 
-          // 4. Light cheerful synth pluck melody (gentle, never harsh)
+          // 4. Bright cheerful synth pluck melody balanced cleanly with SFX
           const leadF = this.leadSeq[s];
           if (leadF > 0) {
             const osc = ctx.createOscillator();
@@ -1405,14 +1406,14 @@
             osc.type = isJet ? 'triangle' : 'sine';
             osc.frequency.setValueAtTime(isJet ? leadF * 1.25 : leadF, t);
             lp.type = 'lowpass';
-            lp.frequency.setValueAtTime(isTunnel ? 1350 : 2600, t);
-            g.gain.setValueAtTime(0.038, t);
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+            lp.frequency.setValueAtTime(isTunnel ? 1850 : 3200, t);
+            g.gain.setValueAtTime(0.105, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
             osc.connect(lp);
             lp.connect(g);
             g.connect(ctx.destination);
             osc.start(t);
-            osc.stop(t + 0.15);
+            osc.stop(t + 0.19);
           }
         }
       };
