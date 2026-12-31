@@ -367,6 +367,112 @@
       transition: opacity 0.04s ease-in;
     }
     .buff.mystery { background: rgba(147, 51, 234, 0.85); color: #f3e8ff; border-color: rgba(216, 180, 254, 0.5); }
+    .buff.double { background: rgba(234, 179, 8, 0.9); color: #1e293b; border-color: rgba(254, 240, 138, 0.85); }
+
+    .word-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.80);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      font-size: 11px;
+      font-weight: 800;
+      color: #fde68a;
+      width: fit-content;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    }
+    .word-pill .wl {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .word-pill .wl.lit {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #0f172a;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
+    }
+
+    #headstartBtn {
+      position: absolute;
+      left: 50%;
+      bottom: 96px;
+      transform: translateX(-50%);
+      z-index: 25;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 2px solid rgba(254, 240, 138, 0.9);
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      box-shadow: 0 8px 24px rgba(239, 68, 68, 0.5);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      animation: hsPulse 0.9s ease-in-out infinite alternate;
+    }
+    #headstartBtn.hidden { display: none; }
+    @keyframes hsPulse {
+      from { transform: translateX(-50%) scale(0.98); }
+      to { transform: translateX(-50%) scale(1.05); }
+    }
+
+    .ach-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .ach-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .ach-row.unlocked {
+      border-color: rgba(251, 191, 36, 0.65);
+      background: rgba(251, 191, 36, 0.12);
+    }
+    .ach-info strong {
+      display: block;
+      font-size: 13px;
+      color: #f8fafc;
+    }
+    .ach-info span {
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    .ach-badge {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      color: #94a3b8;
+    }
+    .ach-row.unlocked .ach-badge {
+      background: #fbbf24;
+      color: #0f172a;
+    }
     .mystery-result {
       margin: -6px 0 14px;
       padding: 10px 12px;
@@ -697,6 +803,7 @@
           <div class="pill"><span class="lbl">最高</span><span id="hudBest" class="val gold">0</span></div>
         </div>
         <div id="missionPill" class="mission-pill">🎯 任务：<strong>加载中</strong></div>
+        <div id="wordPill" class="word-pill">🔤 单词：</div>
         <div id="buffRow" class="buff-row"></div>
       </div>
 
@@ -710,6 +817,7 @@
 
     <div id="toastBanner">道具激活！</div>
     <div id="nearMissPop">⚡ 极限擦肩 +50</div>
+    <button id="headstartBtn" class="hidden" type="button" aria-label="激活开局冲刺">⚡ 开局冲刺 (×1)</button>
 
     <!-- On-screen Touch Controls -->
     <div class="touch-pad">
@@ -758,6 +866,7 @@
         <button id="startBtn" class="btn-primary" type="button">开始奔跑</button>
         <div class="menu-actions">
           <button id="openShopBtn" class="btn-secondary" type="button">🛒 金币商店与升级</button>
+          <button id="openAchBtn" class="btn-secondary" type="button">🏆 成就勋章</button>
           <button id="installAppBtn" class="btn-secondary btn-install hidden" type="button">📲 安装到桌面</button>
         </div>
         <div class="menu-toggles" role="group" aria-label="快捷音量与震动设置">
@@ -786,9 +895,20 @@
       <div class="card">
         <span class="tag gold">金币商店与强化</span>
         <h2>装备升级</h2>
-        <p class="desc">当前可用金币：<strong id="shopCoins" style="color:#fbbf24">0</strong> · 滑板库存：<strong id="shopBoards" style="color:#22d3ee">3</strong> 块</p>
+        <p class="desc">金币：<strong id="shopCoins" style="color:#fbbf24">0</strong> · 滑板：<strong id="shopBoards" style="color:#22d3ee">3</strong> · 冲刺：<strong id="shopHeadstarts" style="color:#fb7185">1</strong></p>
         <div id="shopList" class="shop-list"></div>
         <button id="closeShopBtn" class="btn-primary" type="button">完成并返回</button>
+      </div>
+    </div>
+
+    <!-- Achievements Overlay -->
+    <div id="achOverlay" class="overlay hidden">
+      <div class="card">
+        <span class="tag gold">成就勋章墙</span>
+        <h2>跑酷荣誉馆</h2>
+        <p class="desc">已解锁成就：<strong id="achProgress" style="color:#fbbf24">0 / 6</strong>（达成即时发放金币奖励）</p>
+        <div id="achList" class="ach-list"></div>
+        <button id="closeAchBtn" class="btn-primary" type="button">返回主菜单</button>
       </div>
     </div>
 
@@ -843,6 +963,7 @@
       const COINS_STORAGE_KEY = 'subway_runner_3d_total_coins_v1';
       const SKIN_STORAGE_KEY = 'subway_runner_3d_skin_v1';
       const SAVE_META_KEY = 'subway_runner_3d_meta_v2';
+      const GHOST_STORAGE_KEY = 'subway_runner_3d_ghost_v1';
       const LANE_X = [-3.0, 0, 3.0];
       const TRAIN_HEIGHT = 3.15;
       const GRAVITY = 42;
@@ -863,7 +984,15 @@
       const hudMult = document.getElementById('hudMult');
       const hudBest = document.getElementById('hudBest');
       const missionPill = document.getElementById('missionPill');
+      const wordPill = document.getElementById('wordPill');
       const buffRow = document.getElementById('buffRow');
+      const headstartBtn = document.getElementById('headstartBtn');
+      const shopHeadstarts = document.getElementById('shopHeadstarts');
+      const openAchBtn = document.getElementById('openAchBtn');
+      const achOverlay = document.getElementById('achOverlay');
+      const achProgress = document.getElementById('achProgress');
+      const achList = document.getElementById('achList');
+      const closeAchBtn = document.getElementById('closeAchBtn');
       const toastBanner = document.getElementById('toastBanner');
       const nearMissPop = document.getElementById('nearMissPop');
       const mysteryResult = document.getElementById('mysteryResult');
@@ -2404,6 +2533,29 @@
       guardGroup.visible = false;
       scene.add(guardGroup);
 
+      // 3D Translucent Cyan Hologram Ghost Runner (Best Record Pace Racing)
+      const ghostGroup = new THREE.Group();
+      const matGhostBody = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42 });
+      const matGhostGlow = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.65 });
+      const ghTorso = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.72, 0.36), matGhostBody);
+      ghTorso.position.y = 1.24;
+      const ghHead = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), matGhostGlow);
+      ghHead.position.y = 1.84;
+      const ghLeftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.74, 0.22), matGhostBody);
+      ghLeftLeg.position.set(-0.17, 0.46, 0);
+      const ghRightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.74, 0.22), matGhostBody);
+      ghRightLeg.position.set(0.17, 0.46, 0);
+      const ghLeftArm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.62, 0.16), matGhostBody);
+      ghLeftArm.position.set(-0.44, 1.24, 0);
+      const ghRightArm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.62, 0.16), matGhostBody);
+      ghRightArm.position.set(0.44, 1.24, 0);
+      const ghRing = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.05, 8, 20), matGhostGlow);
+      ghRing.rotation.x = Math.PI / 2;
+      ghRing.position.y = 0.08;
+      ghostGroup.add(ghTorso, ghHead, ghLeftLeg, ghRightLeg, ghLeftArm, ghRightArm, ghRing);
+      ghostGroup.visible = false;
+      scene.add(ghostGroup);
+
       // Dynamic World Objects Container
       const worldGroup = new THREE.Group();
       scene.add(worldGroup);
@@ -2424,10 +2576,14 @@
       function loadMeta() {
         const def = {
           boards: 3,
+          headstarts: 1,
           upgrades: { magnet: 1, board: 1, jetpack: 1, sneakers: 1 },
           unlockedSkins: ['classic', 'gold', 'mint'],
           missionIdx: 0,
-          multiplier: 1
+          multiplier: 1,
+          wordIdx: 0,
+          wordMask: 0,
+          achievements: {}
         };
         try {
           const raw = window.localStorage.getItem(SAVE_META_KEY);
@@ -2435,10 +2591,14 @@
           const parsed = JSON.parse(raw);
           return {
             boards: Number.isFinite(parsed.boards) ? Math.max(0, parsed.boards) : 3,
+            headstarts: Number.isFinite(parsed.headstarts) ? Math.max(0, parsed.headstarts) : 1,
             upgrades: Object.assign({}, def.upgrades, parsed.upgrades || {}),
             unlockedSkins: Array.isArray(parsed.unlockedSkins) ? parsed.unlockedSkins : def.unlockedSkins,
             missionIdx: Number.isFinite(parsed.missionIdx) ? parsed.missionIdx : 0,
-            multiplier: Number.isFinite(parsed.multiplier) ? Math.max(1, parsed.multiplier) : 1
+            multiplier: Number.isFinite(parsed.multiplier) ? Math.max(1, parsed.multiplier) : 1,
+            wordIdx: Number.isFinite(parsed.wordIdx) ? Math.max(0, parsed.wordIdx) : 0,
+            wordMask: Number.isFinite(parsed.wordMask) ? Math.max(0, parsed.wordMask) : 0,
+            achievements: (parsed.achievements && typeof parsed.achievements === 'object') ? parsed.achievements : {}
           };
         } catch (e) { return def; }
       }
@@ -2446,6 +2606,70 @@
       const meta = loadMeta();
       function saveMeta() {
         try { window.localStorage.setItem(SAVE_META_KEY, JSON.stringify(meta)); } catch (e) {}
+      }
+
+      function loadGhost() {
+        try {
+          const raw = window.localStorage.getItem(GHOST_STORAGE_KEY);
+          if (!raw) return [];
+          const arr = JSON.parse(raw);
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) { return []; }
+      }
+      let savedGhost = loadGhost();
+      function saveGhost(samples) {
+        savedGhost = samples;
+        try { window.localStorage.setItem(GHOST_STORAGE_KEY, JSON.stringify(samples)); } catch (e) {}
+      }
+
+      const WORD_LIST = ['EZIO', 'RUNNER', 'SUBWAY', 'TURBO'];
+      function getCurrentWord() {
+        return WORD_LIST[(meta.wordIdx || 0) % WORD_LIST.length];
+      }
+      function getNextNeededLetterIndex() {
+        const w = getCurrentWord();
+        for (let i = 0; i < w.length; i++) {
+          if (!(meta.wordMask & (1 << i))) return i;
+        }
+        return -1;
+      }
+
+      const ACHIEVEMENTS = [
+        { id: 'dist_500', title: '🏃 都市热身', desc: '单局奔跑达到 500 米', reward: 50 },
+        { id: 'zone_twilight', title: '🌆 暮色行者', desc: '抵达 1500m 傍晚灯火区', reward: 100 },
+        { id: 'nearmiss_5', title: '⚡ 刀尖舞者', desc: '单局完成 5 次极限擦肩', reward: 80 },
+        { id: 'coins_100', title: '💰 黄金猎手', desc: '单局收集 100 枚金币', reward: 80 },
+        { id: 'mystery_2', title: '🎁 欧皇附体', desc: '单局捡到 2 个神秘盲盒', reward: 90 },
+        { id: 'word_1', title: '🔤 字母大师', desc: '完成 1 次单词拼写收集', reward: 120 }
+      ];
+
+      function unlockAchievement(id) {
+        if (meta.achievements[id]) return;
+        const ach = ACHIEVEMENTS.find((a) => a.id === id);
+        if (!ach) return;
+        meta.achievements[id] = true;
+        totalCoins += ach.reward;
+        saveStr(COINS_STORAGE_KEY, totalCoins);
+        saveMeta();
+        Sound.mission();
+        Haptics.powerup();
+        showToast('🏅 成就解锁：' + ach.title + '（+' + ach.reward + ' 金币）');
+      }
+
+      function checkAchievements() {
+        if (!meta.achievements.dist_500 && state.distance >= 500) unlockAchievement('dist_500');
+        if (!meta.achievements.zone_twilight && state.distance >= 1500) unlockAchievement('zone_twilight');
+        if (!meta.achievements.nearmiss_5 && state.runNearMisses >= 5) unlockAchievement('nearmiss_5');
+        if (!meta.achievements.coins_100 && state.coinsCount >= 100) unlockAchievement('coins_100');
+        if (!meta.achievements.mystery_2 && state.mysteryBoxes >= 2) unlockAchievement('mystery_2');
+      }
+
+      function getActiveMultiplier() {
+        return meta.multiplier * (state.doubleTimer > 0 ? 2 : 1);
+      }
+
+      function addScore(basePts) {
+        state.score += basePts * getActiveMultiplier();
       }
 
       const MISSIONS = [
@@ -2549,6 +2773,13 @@
         nearMissRingTimer: 0,
         mysteryBoxes: 0,
         missionBase: 0,
+        doubleTimer: 0,
+        runNearMisses: 0,
+        runStartBest: 0,
+        recordSpawned: false,
+        recordBroken: false,
+        ghostSampleAcc: 0,
+        runGhostSamples: [],
         elapsed: 0
       };
 
@@ -2755,65 +2986,152 @@
         }
       }
 
-      function spawnPowerup(lane, y, z, type) {
-        const group = new THREE.Group();
-        const haloColor = type === 'magnet' ? 0xf43f5e : (type === 'board' ? 0x22d3ee : (type === 'sneakers' ? 0x4ade80 : (type === 'mystery' ? 0xc084fc : 0xfacc15)));
+      // Shared Powerup Geometries & Materials (Zero per-spawn allocations!)
+      const geoPuHalo = new THREE.TorusGeometry(0.76, 0.06, 8, 22);
+      const geoMagArch = new THREE.TorusGeometry(0.32, 0.12, 8, 14, Math.PI);
+      const geoMagTip = new THREE.BoxGeometry(0.24, 0.28, 0.24);
+      const geoBoardIcon = new THREE.BoxGeometry(0.42, 0.12, 1.05);
+      const geoShoeIcon = new THREE.BoxGeometry(0.42, 0.28, 0.72);
+      const geoSoleIcon = new THREE.BoxGeometry(0.46, 0.12, 0.76);
+      const geoMystBox = new THREE.BoxGeometry(0.66, 0.66, 0.66);
+      const geoMystRib1 = new THREE.BoxGeometry(0.70, 0.16, 0.70);
+      const geoMystRib2 = new THREE.BoxGeometry(0.16, 0.70, 0.70);
+      const geoMystRib3 = new THREE.BoxGeometry(0.70, 0.70, 0.16);
+      const geoJetTank = new THREE.CylinderGeometry(0.14, 0.14, 0.64, 8);
+      const geoStarCore = new THREE.OctahedronGeometry(0.46, 0);
+      const geoLetterBox = new THREE.BoxGeometry(0.72, 0.72, 0.24);
 
-        // Glowing outer halo ring
-        const halo = new THREE.Mesh(
-          new THREE.TorusGeometry(0.76, 0.06, 8, 22),
-          new THREE.MeshBasicMaterial({ color: haloColor })
-        );
+      const puHaloMats = {
+        magnet: new THREE.MeshBasicMaterial({ color: 0xf43f5e }),
+        board: new THREE.MeshBasicMaterial({ color: 0x22d3ee }),
+        sneakers: new THREE.MeshBasicMaterial({ color: 0x4ade80 }),
+        mystery: new THREE.MeshBasicMaterial({ color: 0xc084fc }),
+        double: new THREE.MeshBasicMaterial({ color: 0xfde047 }),
+        letter: new THREE.MeshBasicMaterial({ color: 0xfbbf24 }),
+        jetpack: new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+      };
+      const matMagRed = new THREE.MeshLambertMaterial({ color: 0xef4444, emissive: 0x991b1b, emissiveIntensity: 0.4 });
+      const matMagTip = new THREE.MeshLambertMaterial({ color: 0xe2e8f0 });
+      const matBoardIcon = new THREE.MeshLambertMaterial({ color: 0x22d3ee, emissive: 0x0891b2, emissiveIntensity: 0.5 });
+      const matShoeIcon = new THREE.MeshLambertMaterial({ color: 0x22c55e, emissive: 0x15803d, emissiveIntensity: 0.4 });
+      const matMystBox = new THREE.MeshLambertMaterial({ color: 0x9333ea, emissive: 0x581c87, emissiveIntensity: 0.45 });
+      const matJetTank = new THREE.MeshLambertMaterial({ color: 0xfacc15, emissive: 0xb45309, emissiveIntensity: 0.35 });
+      const matStarGold = new THREE.MeshLambertMaterial({ color: 0xfde047, emissive: 0xd97706, emissiveIntensity: 0.55 });
+
+      const letterMatCache = {};
+      function getLetterMat(ch) {
+        if (letterMatCache[ch]) return letterMatCache[ch];
+        const c = document.createElement('canvas');
+        c.width = 128;
+        c.height = 128;
+        const ctx = c.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 128, 128);
+        grad.addColorStop(0, '#fef08a');
+        grad.addColorStop(1, '#f59e0b');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 128, 128);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(8, 8, 112, 112);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '900 80px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(ch, 64, 68);
+        const tex = new THREE.CanvasTexture(c);
+        letterMatCache[ch] = new THREE.MeshBasicMaterial({ map: tex });
+        return letterMatCache[ch];
+      }
+
+      function spawnPowerup(lane, y, z, type, letterIdx) {
+        const group = new THREE.Group();
+        const halo = new THREE.Mesh(geoPuHalo, puHaloMats[type] || puHaloMats.jetpack);
         group.add(halo);
 
         if (type === 'magnet') {
-          // 3D U-shaped Magnet icon
-          const redMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x991b1b, emissiveIntensity: 0.4 });
-          const tipMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.8, roughness: 0.2 });
-          const arch = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.12, 8, 14, Math.PI), redMat);
+          const arch = new THREE.Mesh(geoMagArch, matMagRed);
           arch.position.y = 0.06;
           group.add(arch);
-          [-0.32, 0.32].forEach((mx) => {
-            const tip = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.24), tipMat);
-            tip.position.set(mx, -0.14, 0);
-            group.add(tip);
-          });
+          const tipL = new THREE.Mesh(geoMagTip, matMagTip);
+          tipL.position.set(-0.32, -0.14, 0);
+          const tipR = new THREE.Mesh(geoMagTip, matMagTip);
+          tipR.position.set(0.32, -0.14, 0);
+          group.add(tipL, tipR);
         } else if (type === 'board') {
-          // 3D Hoverboard icon
-          const bMesh = new THREE.Mesh(
-            new THREE.BoxGeometry(0.42, 0.12, 1.05),
-            new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0891b2, emissiveIntensity: 0.6 })
-          );
+          const bMesh = new THREE.Mesh(geoBoardIcon, matBoardIcon);
           bMesh.rotation.set(0.35, 0.4, 0.25);
           group.add(bMesh);
         } else if (type === 'sneakers') {
-          // 3D Glowing Super Sneakers icon
-          const sMat = new THREE.MeshLambertMaterial({ color: 0x22c55e, emissive: 0x15803d, emissiveIntensity: 0.4 });
-          const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.72), sMat);
-          const sole = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.12, 0.76), matYellow);
+          const shoe = new THREE.Mesh(geoShoeIcon, matShoeIcon);
+          const sole = new THREE.Mesh(geoSoleIcon, matYellow);
           sole.position.y = -0.18;
           group.add(shoe, sole);
         } else if (type === 'mystery') {
-          // 3D Glowing Mystery Box with golden cross-ribbon
-          const boxMat = new THREE.MeshLambertMaterial({ color: 0x9333ea, emissive: 0x581c87, emissiveIntensity: 0.45 });
-          const boxMesh = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.66, 0.66), boxMat);
-          const rib1 = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.16, 0.70), matYellow);
-          const rib2 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.70, 0.70), matYellow);
-          const rib3 = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.70, 0.16), matYellow);
+          const boxMesh = new THREE.Mesh(geoMystBox, matMystBox);
+          const rib1 = new THREE.Mesh(geoMystRib1, matYellow);
+          const rib2 = new THREE.Mesh(geoMystRib2, matYellow);
+          const rib3 = new THREE.Mesh(geoMystRib3, matYellow);
           group.add(boxMesh, rib1, rib2, rib3);
+        } else if (type === 'double') {
+          const star = new THREE.Mesh(geoStarCore, matStarGold);
+          star.scale.set(1, 1.3, 0.55);
+          group.add(star);
+        } else if (type === 'letter') {
+          const ch = getCurrentWord()[letterIdx] || 'E';
+          const tile = new THREE.Mesh(geoLetterBox, getLetterMat(ch));
+          group.add(tile);
         } else {
-          // 3D Twin-tank Jetpack icon
-          const tankMat = new THREE.MeshLambertMaterial({ color: 0xfacc15, emissive: 0xb45309, emissiveIntensity: 0.35 });
-          [-0.18, 0.18].forEach((tx) => {
-            const t = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.64, 8), tankMat);
-            t.position.x = tx;
-            group.add(t);
-          });
+          const tL = new THREE.Mesh(geoJetTank, matJetTank);
+          tL.position.x = -0.18;
+          const tR = new THREE.Mesh(geoJetTank, matJetTank);
+          tR.position.x = 0.18;
+          group.add(tL, tR);
         }
 
         group.position.set(LANE_X[lane], y, z);
         worldGroup.add(group);
-        powerups.push({ mesh: group, type, lane, baseY: y, z, collected: false });
+        powerups.push({ mesh: group, type, lane, baseY: y, z, collected: false, letterIdx: letterIdx != null ? letterIdx : -1 });
+      }
+
+      // 3D New Record Finish Ribbon Gate
+      let recordGate = null;
+      const geoGatePillar = new THREE.CylinderGeometry(0.16, 0.20, 4.4, 8);
+      const geoGateRibbon = new THREE.BoxGeometry(9.4, 0.62, 0.10);
+      const matGatePillar = new THREE.MeshLambertMaterial({ color: 0xfbbf24, emissive: 0xb45309, emissiveIntensity: 0.4 });
+      let matGateRibbon = null;
+      function getRecordRibbonMat() {
+        if (matGateRibbon) return matGateRibbon;
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 64;
+        const ctx = c.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 512, 0);
+        g.addColorStop(0, '#f59e0b');
+        g.addColorStop(0.5, '#fde047');
+        g.addColorStop(1, '#22d3ee');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 512, 64);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '900 34px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('★  NEW RECORD · 破纪录冲线  ★', 256, 34);
+        matGateRibbon = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) });
+        return matGateRibbon;
+      }
+      function spawnRecordGate() {
+        if (recordGate) return;
+        const g = new THREE.Group();
+        const pL = new THREE.Mesh(geoGatePillar, matGatePillar);
+        pL.position.set(-4.6, 2.2, 0);
+        const pR = new THREE.Mesh(geoGatePillar, matGatePillar);
+        pR.position.set(4.6, 2.2, 0);
+        const rib = new THREE.Mesh(geoGateRibbon, getRecordRibbonMat());
+        rib.position.set(0, 1.55, 0);
+        g.add(pL, pR, rib);
+        g.position.set(0, 0, -28);
+        worldGroup.add(g);
+        recordGate = { mesh: g, z: -28 };
       }
 
       // Pre-allocated Particle Pool (Zero GC stutters!)
@@ -2926,9 +3244,15 @@
           if (isLaneClearAt(lanes[0], z + 6, z - len)) {
             createTrain(lanes[0], z - len / 2, len, true, false);
             spawnCoinLine(lanes[0], TRAIN_HEIGHT + 1.0, z - 2, 5, 2.8);
-            if (Math.random() < 0.40) {
-              const pTypes = ['magnet', 'board', 'jetpack', 'sneakers', 'mystery'];
-              spawnPowerup(lanes[0], TRAIN_HEIGHT + 1.35, z - len + 1.5, pTypes[Math.floor(Math.random() * pTypes.length)]);
+            if (Math.random() < 0.44) {
+              const needL = getNextNeededLetterIndex();
+              const hasLetterOnTrack = powerups.some((p) => p.type === 'letter');
+              if (needL >= 0 && !hasLetterOnTrack && Math.random() < 0.42) {
+                spawnPowerup(lanes[0], TRAIN_HEIGHT + 1.35, z - len + 1.5, 'letter', needL);
+              } else {
+                const pTypes = ['magnet', 'board', 'jetpack', 'sneakers', 'mystery', 'double'];
+                spawnPowerup(lanes[0], TRAIN_HEIGHT + 1.35, z - len + 1.5, pTypes[Math.floor(Math.random() * pTypes.length)]);
+              }
             }
           }
           if (isLaneClearAt(lanes[1], z - 2, z - len - 4)) {
@@ -2964,9 +3288,15 @@
                 createBarrier(otherA, z, Math.random() < 0.5);
               }
               spawnCoinLine(otherB, 1.0, z, 6, 2.4);
-              if (Math.random() < 0.38) {
-                const pTypes = ['magnet', 'board', 'jetpack', 'sneakers', 'mystery'];
-                spawnPowerup(otherB, 1.3, z - 15, pTypes[Math.floor(Math.random() * pTypes.length)]);
+              if (Math.random() < 0.42) {
+                const needL = getNextNeededLetterIndex();
+                const hasLetterOnTrack = powerups.some((p) => p.type === 'letter');
+                if (needL >= 0 && !hasLetterOnTrack && Math.random() < 0.45) {
+                  spawnPowerup(otherB, 1.3, z - 15, 'letter', needL);
+                } else {
+                  const pTypes = ['magnet', 'board', 'jetpack', 'sneakers', 'mystery', 'double'];
+                  spawnPowerup(otherB, 1.3, z - 15, pTypes[Math.floor(Math.random() * pTypes.length)]);
+                }
               }
               break;
             }
@@ -3007,6 +3337,10 @@
         obstacles.forEach((o) => worldGroup.remove(o.mesh));
         coins.forEach((c) => worldGroup.remove(c.mesh));
         powerups.forEach((p) => worldGroup.remove(p.mesh));
+        if (recordGate) {
+          worldGroup.remove(recordGate.mesh);
+          recordGate = null;
+        }
         burstPool.forEach((b) => { b.life = 0; b.mesh.visible = false; });
         obstacles = [];
         coins = [];
@@ -3045,6 +3379,20 @@
         nearMissFX.classList.remove('flash');
         state.mysteryBoxes = 0;
         state.missionBase = 0;
+        state.doubleTimer = 0;
+        state.runNearMisses = 0;
+        state.runStartBest = bestScore;
+        state.recordSpawned = false;
+        state.recordBroken = false;
+        state.ghostSampleAcc = 0;
+        state.runGhostSamples = [];
+        ghostGroup.visible = false;
+        headstartBtn.classList.add('hidden');
+        const baseFov = camera.aspect < 0.88 ? Math.min(82, Math.round(60 / Math.max(0.72, camera.aspect))) : 60;
+        if (Math.abs(camera.fov - baseFov) > 0.05) {
+          camera.fov = baseFov;
+          camera.updateProjectionMatrix();
+        }
         mysteryResult.classList.add('hidden');
         nearMissPop.classList.remove('show');
         state.zoneIdx = 0;
@@ -3105,6 +3453,29 @@
         Haptics.powerup();
         showToast('🛹 主动召唤悬浮滑板！（剩余 ' + meta.boards + ' 块）');
         spawnBurst(player.x, player.y + 0.6, 0, 0x22d3ee, 14);
+        updateHUD();
+      }
+
+      function activateHeadstart() {
+        if (gameState !== 'playing') return;
+        Sound.unlock();
+        if (state.elapsed >= 4.5 || state.jetpackTimer > 0) return;
+        if ((meta.headstarts || 0) <= 0) return;
+        meta.headstarts -= 1;
+        saveMeta();
+        state.jetpackTimer = 6.5;
+        addScore(300);
+        headstartBtn.classList.add('hidden');
+        Sound.jetpack();
+        Haptics.powerup();
+        showToast('⚡ 开局极速冲刺激活！+300 分（剩余 ' + meta.headstarts + ' 次）');
+        spawnBurst(player.x, player.y + 1.0, 0, 0xfbbf24, 20);
+        obstacles.forEach((o) => {
+          if (Math.abs(o.z) < 24) {
+            o.removed = true;
+            worldGroup.remove(o.mesh);
+          }
+        });
         updateHUD();
       }
 
@@ -3169,7 +3540,8 @@
         state.nearMissSlow = 0.14;
         state.nearMissRingTimer = 0.34;
         const pts = 50;
-        state.bonusScore += pts;
+        state.runNearMisses += 1;
+        addScore(pts);
         Sound.nearMiss(state.nearMissCombo);
         Haptics.nearMiss();
         spawnBurst(player.x, player.y + 1.1, 0, 0x38bdf8, 10);
@@ -3329,10 +3701,14 @@
         }
 
         const finalScore = Math.floor(state.score);
+        headstartBtn.classList.add('hidden');
         const isRecord = finalScore > bestScore;
         if (isRecord) {
           bestScore = finalScore;
           saveBest(bestScore);
+        }
+        if ((isRecord || (!savedGhost.length && state.distance >= 80)) && state.runGhostSamples.length >= 2) {
+          saveGhost(state.runGhostSamples.slice());
         }
         totalCoins += state.coinsCount + extraCoins;
         saveStr(COINS_STORAGE_KEY, totalCoins);
@@ -3372,8 +3748,9 @@
         }
         state.speed = runSpd;
         const dz = state.speed * dt;
-        state.distance += dz * 0.5;
-        state.score = (state.distance * 3 + state.coinsCount * 10 + state.bonusScore) * meta.multiplier;
+        const dDist = dz * 0.5;
+        state.distance += dDist;
+        addScore(dDist * 3);
 
         speedFX.classList.toggle('active', state.jetpackTimer > 0 || state.speed > 38);
 
@@ -3381,6 +3758,81 @@
         if (state.magnetTimer > 0) state.magnetTimer = Math.max(0, state.magnetTimer - dt);
         if (state.boardTimer > 0) state.boardTimer = Math.max(0, state.boardTimer - dt);
         if (state.sneakersTimer > 0) state.sneakersTimer = Math.max(0, state.sneakersTimer - dt);
+        if (state.doubleTimer > 0) state.doubleTimer = Math.max(0, state.doubleTimer - dt);
+
+        // Headstart floating button visibility during first 4.5s
+        const showHs = state.elapsed < 4.5 && (meta.headstarts || 0) > 0 && state.jetpackTimer <= 0;
+        if (showHs) {
+          if (headstartBtn.classList.contains('hidden')) {
+            headstartBtn.textContent = '⚡ 开局冲刺 (×' + meta.headstarts + ')';
+            headstartBtn.classList.remove('hidden');
+          }
+        } else if (!headstartBtn.classList.contains('hidden')) {
+          headstartBtn.classList.add('hidden');
+        }
+
+        // New Record 3D Finish Ribbon Gate
+        if (state.runStartBest > 0 && !state.recordSpawned && state.score >= state.runStartBest) {
+          state.recordSpawned = true;
+          spawnRecordGate();
+        }
+        if (recordGate) {
+          recordGate.z += dz;
+          recordGate.mesh.position.z = recordGate.z;
+          if (recordGate.z >= -0.6 && !state.recordBroken) {
+            state.recordBroken = true;
+            Sound.mission();
+            Haptics.powerup();
+            showToast('🏆 冲破历史最高纪录！NEW RECORD!');
+            spawnBurst(player.x, player.y + 1.5, 0, 0xfbbf24, 14);
+            spawnBurst(player.x - 1.2, player.y + 1.8, 0, 0x22d3ee, 10);
+            spawnBurst(player.x + 1.2, player.y + 1.8, 0, 0xf43f5e, 10);
+            worldGroup.remove(recordGate.mesh);
+            recordGate = null;
+          } else if (recordGate.z > 10) {
+            worldGroup.remove(recordGate.mesh);
+            recordGate = null;
+          }
+        }
+
+        // Ghost Runner Recording (every 0.5s, up to 360 samples) & Playback
+        state.ghostSampleAcc += dt;
+        if (state.ghostSampleAcc >= 0.5 && state.runGhostSamples.length < 360) {
+          state.ghostSampleAcc -= 0.5;
+          state.runGhostSamples.push([
+            Math.round(player.x * 10) / 10,
+            Math.round(player.y * 10) / 10,
+            Math.round(state.distance * 10) / 10
+          ]);
+        }
+        if (savedGhost.length >= 2) {
+          const gIdxF = state.elapsed / 0.5;
+          const gIdx = Math.floor(gIdxF);
+          if (gIdx < savedGhost.length - 1) {
+            const frac = gIdxF - gIdx;
+            const a = savedGhost[gIdx];
+            const b = savedGhost[gIdx + 1];
+            const gx = a[0] + (b[0] - a[0]) * frac;
+            const gy = a[1] + (b[1] - a[1]) * frac;
+            const gDist = a[2] + (b[2] - a[2]) * frac;
+            const gz = -(gDist - state.distance) * 2.0;
+            if (gz > -68 && gz < 12) {
+              ghostGroup.visible = true;
+              ghostGroup.position.set(gx, gy, gz);
+              const gSwing = Math.sin(state.elapsed * 16) * 0.65;
+              ghLeftLeg.rotation.x = gSwing;
+              ghRightLeg.rotation.x = -gSwing;
+              ghLeftArm.rotation.x = -gSwing * 0.8;
+              ghRightArm.rotation.x = gSwing * 0.8;
+            } else {
+              ghostGroup.visible = false;
+            }
+          } else {
+            ghostGroup.visible = false;
+          }
+        }
+
+        checkAchievements();
         if (state.chaseTimer > 0) {
           state.chaseTimer = Math.max(0, state.chaseTimer - dt);
           if (state.chaseTimer === 0) showToast('💨 成功甩开保安！');
@@ -3475,7 +3927,7 @@
           meta.missionIdx += 1;
           const prevMult = meta.multiplier;
           meta.multiplier = Math.min(10, meta.multiplier + 1);
-          state.bonusScore += 200;
+          addScore(200);
           const nextM = getCurrentMission();
           state.missionBase = getMissionStat(nextM.type);
           saveMeta();
@@ -3726,6 +4178,7 @@
           if (Math.hypot(player.x - c.x, (player.y + 1.0) - c.y, 0 - c.z) < 1.45) {
             c.collected = true;
             state.coinsCount += 1;
+            addScore(10);
             Sound.coin();
             Haptics.coin();
             spawnBurst(c.x, c.y, c.z, 0xfbbf24, 4);
@@ -3765,9 +4218,38 @@
               Sound.powerup();
               Haptics.powerup();
               showToast('🎁 捡到神秘盲盒（×' + state.mysteryBoxes + '）！本局结束开奖');
+            } else if (p.type === 'double') {
+              state.doubleTimer = 12;
+              Sound.powerup();
+              Haptics.powerup();
+              showToast('⭐ 双倍积分激活 12s！得分速度 ×2');
+            } else if (p.type === 'letter') {
+              const curW = getCurrentWord();
+              const li = p.letterIdx >= 0 ? p.letterIdx : getNextNeededLetterIndex();
+              if (li >= 0 && li < curW.length) {
+                meta.wordMask |= (1 << li);
+                const fullMask = (1 << curW.length) - 1;
+                if ((meta.wordMask & fullMask) === fullMask) {
+                  meta.wordIdx = (meta.wordIdx || 0) + 1;
+                  meta.wordMask = 0;
+                  meta.boards += 1;
+                  totalCoins += 120;
+                  saveStr(COINS_STORAGE_KEY, totalCoins);
+                  addScore(250);
+                  Sound.mission();
+                  Haptics.powerup();
+                  showToast('🎉 单词「' + curW + '」集齐！+120 金币 · +1 滑板 · +250 分');
+                  unlockAchievement('word_1');
+                } else {
+                  Sound.powerup();
+                  Haptics.powerup();
+                  showToast('🔤 收集字母「' + curW[li] + '」！');
+                }
+                saveMeta();
+              }
             } else {
               state.jetpackTimer = getPowerupDuration('jetpack');
-              state.bonusScore += 120;
+              addScore(120);
               Sound.jetpack();
               Haptics.powerup();
               showToast('🚀 喷气背包起飞！高空无敌吃金币');
@@ -3858,6 +4340,7 @@
       let lastHudMult = -1;
       let lastBoardStock = -1;
       let lastMissionHtml = '';
+      let lastWordHtml = '';
       let lastBuffHtml = '';
 
       function updateHUD() {
@@ -3870,7 +4353,13 @@
         if (zIdx !== lastHudZone) { hudZone.textContent = ZONES[zIdx].name; lastHudZone = zIdx; }
         if (state.coinsCount !== lastHudCoins) { hudCoins.textContent = String(state.coinsCount); lastHudCoins = state.coinsCount; }
         if (best !== lastHudBest) { hudBest.textContent = String(best); lastHudBest = best; }
-        if (meta.multiplier !== lastHudMult) { hudMult.textContent = '×' + meta.multiplier; lastHudMult = meta.multiplier; }
+        const actMult = getActiveMultiplier();
+        if (actMult !== lastHudMult) {
+          hudMult.textContent = '×' + actMult;
+          hudMult.classList.toggle('gold', state.doubleTimer > 0);
+          hudMult.classList.toggle('cyan', state.doubleTimer <= 0);
+          lastHudMult = actMult;
+        }
         if (meta.boards !== lastBoardStock) { btnBoardCount.textContent = '×' + meta.boards; lastBoardStock = meta.boards; }
 
         const curM = getCurrentMission();
@@ -3881,7 +4370,19 @@
           lastMissionHtml = mHtml;
         }
 
+        const curW = getCurrentWord();
+        let wHtml = '🔤';
+        for (let i = 0; i < curW.length; i++) {
+          const lit = (meta.wordMask & (1 << i)) ? ' lit' : '';
+          wHtml += '<span class="wl' + lit + '">' + curW[i] + '</span>';
+        }
+        if (wHtml !== lastWordHtml) {
+          wordPill.innerHTML = wHtml;
+          lastWordHtml = wHtml;
+        }
+
         const chips = [];
+        if (state.doubleTimer > 0) chips.push('<span class="buff double">⭐ 双倍积分 ' + state.doubleTimer.toFixed(1) + 's</span>');
         if (state.chaseTimer > 0) chips.push('<span class="buff chase">👮 保安追击 ' + state.chaseTimer.toFixed(1) + 's</span>');
         if (state.jetpackTimer > 0) chips.push('<span class="buff jetpack">🚀 喷气背包 ' + state.jetpackTimer.toFixed(1) + 's</span>');
         if (state.sneakersTimer > 0) chips.push('<span class="buff sneakers">👟 超级跑鞋 ' + state.sneakersTimer.toFixed(1) + 's</span>');
@@ -3939,6 +4440,7 @@
         if (gameState === 'playing') {
           gameState = 'paused';
           BGM.stop();
+          headstartBtn.classList.add('hidden');
           pauseBtn.textContent = '▶';
           pauseOverlay.classList.remove('hidden');
         } else if (gameState === 'paused') {
@@ -3953,6 +4455,7 @@
       function renderShop() {
         shopCoins.textContent = String(totalCoins);
         shopBoards.textContent = String(meta.boards);
+        shopHeadstarts.textContent = String(meta.headstarts || 0);
         startTotalCoins.textContent = String(totalCoins);
         startMult.textContent = '×' + meta.multiplier;
 
@@ -3962,6 +4465,13 @@
             title: '🛹 购买悬浮滑板 (+1 块)',
             sub: '游戏中双击屏幕或按 🛹 随时保命（当前 ' + meta.boards + ' 块）',
             cost: 50,
+            maxed: false
+          },
+          {
+            id: 'buy_headstart',
+            title: '⚡ 购买开局冲刺 (+1 次)',
+            sub: '开局前 4.5s 点击直接极速升空 6.5s +300 分（当前 ' + (meta.headstarts || 0) + ' 次）',
+            cost: 120,
             maxed: false
           },
           { id: 'magnet', title: '🧲 磁铁时长 Lv.' + meta.upgrades.magnet, sub: '当前持续 ' + getPowerupDuration('magnet').toFixed(1) + 's → 升级 +2.5s', cost: meta.upgrades.magnet * 80, maxed: meta.upgrades.magnet >= 5 },
@@ -3984,6 +4494,10 @@
           if (totalCoins < 50) return;
           totalCoins -= 50;
           meta.boards += 1;
+        } else if (id === 'buy_headstart') {
+          if (totalCoins < 120) return;
+          totalCoins -= 120;
+          meta.headstarts = (meta.headstarts || 0) + 1;
         } else {
           const lv = meta.upgrades[id] || 1;
           const cost = id === 'jetpack' ? lv * 100 : lv * 80;
@@ -4025,12 +4539,25 @@
         document.body.removeChild(ta);
       }
 
+      function renderAchievements() {
+        let unlockedCount = 0;
+        achList.innerHTML = ACHIEVEMENTS.map((a) => {
+          const ok = !!meta.achievements[a.id];
+          if (ok) unlockedCount += 1;
+          return '<div class="ach-row' + (ok ? ' unlocked' : '') + '">' +
+            '<div class="ach-info"><strong>' + a.title + '</strong><span>' + a.desc + ' · 奖励 ' + a.reward + ' 金币</span></div>' +
+            '<span class="ach-badge">' + (ok ? '✓ 已达成' : '未解锁') + '</span></div>';
+        }).join('');
+        achProgress.textContent = unlockedCount + ' / ' + ACHIEVEMENTS.length;
+      }
+
       function returnToMenu() {
         gameState = 'menu';
         BGM.stop();
         pauseOverlay.classList.add('hidden');
         overOverlay.classList.add('hidden');
         shopOverlay.classList.add('hidden');
+        achOverlay.classList.add('hidden');
         startOverlay.classList.remove('hidden');
         pauseBtn.textContent = '⏸';
         startBest.textContent = String(bestScore);
@@ -4077,6 +4604,9 @@
         } else if (e.code === 'KeyP' || e.code === 'Escape') {
           e.preventDefault();
           if (gameState === 'playing' || gameState === 'paused') togglePause();
+        } else if (e.code === 'KeyH' || e.code === 'KeyQ') {
+          e.preventDefault();
+          if (!e.repeat) activateHeadstart();
         } else if (e.code === 'KeyM') {
           e.preventDefault();
           if (!e.repeat) BGM.toggle();
@@ -4228,6 +4758,18 @@
         startOverlay.classList.remove('hidden');
       });
 
+      headstartBtn.addEventListener('click', activateHeadstart);
+      openAchBtn.addEventListener('click', () => {
+        Sound.unlock();
+        startOverlay.classList.add('hidden');
+        achOverlay.classList.remove('hidden');
+        renderAchievements();
+      });
+      closeAchBtn.addEventListener('click', () => {
+        achOverlay.classList.add('hidden');
+        startOverlay.classList.remove('hidden');
+        startTotalCoins.textContent = String(totalCoins);
+      });
       openShopBtn.addEventListener('click', () => {
         Sound.unlock();
         startOverlay.classList.add('hidden');

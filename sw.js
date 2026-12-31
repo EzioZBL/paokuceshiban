@@ -1,4 +1,4 @@
-const CACHE_NAME = 'subway-runner-3d-v1';
+const CACHE_NAME = 'subway-runner-3d-v7';
 const CORE_ASSETS = [
   './',
   './index.html',
